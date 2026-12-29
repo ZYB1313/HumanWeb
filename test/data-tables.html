@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>公共交通时刻表 · 测试页：宽数据表</title>
+<style>
+  body { font: 14px/1.6 sans-serif; margin: 0; padding: 20px; background: #f4f6f8; }
+  .page { width: 1100px; margin: 0 auto; background: #fff; padding: 24px; }
+  nav ul { list-style: none; padding: 0; display: flex; gap: 20px; }
+  table { border-collapse: collapse; margin: 16px 0; }
+  th, td { border: 1px solid #ccd; padding: 6px 12px; white-space: nowrap; }
+  th { background: #e8edf5; }
+  .grid { display: grid; grid-template-columns: 300px 300px 300px; gap: 20px; }
+  .grid > div { background: #f8f9fb; padding: 12px; }
+</style>
+</head>
+<body>
+<div class="page">
+  <nav>
+    <ul>
+      <li><a href="wide-layout.html">首页</a></li>
+      <li><a href="data-tables.html">地铁</a></li>
+      <li><a href="#bus">公交</a></li>
+      <li><a href="#notice">出行提示</a></li>
+      <li><a href="table-layout.html">美食</a></li>
+    </ul>
+  </nav>
+  <h1>公共交通时刻表</h1>
+  <p>这个测试页的表格有很多列，而且每个单元格都禁止换行。在手机上，HumanWeb 应该把它变成一张张卡片，或者放进可以单独横向滑动的框里，而不是让整个页面左右拖动。</p>
+
+  <h2>地铁首末班车</h2>
+  <table>
+    <thead><tr><th>线路</th><th>起点站</th><th>终点站</th><th>首班车</th><th>末班车</th><th>高峰间隔</th><th>平峰间隔</th><th>全程时间</th><th>换乘站数量</th></tr></thead>
+    <tbody>
+      <tr><td>1 号线</td><td>火车北站</td><td>科学城</td><td>06:00</td><td>23:30</td><td>2 分 30 秒</td><td>5 分钟</td><td>62 分钟</td><td>9</td></tr>
+      <tr><td>2 号线</td><td>犀浦</td><td>龙泉驿</td><td>06:10</td><td>23:20</td><td>3 分钟</td><td>6 分钟</td><td>78 分钟</td><td>11</td></tr>
+      <tr><td>3 号线</td><td>军区总医院</td><td>双流西站</td><td>06:15</td><td>23:00</td><td>3 分钟</td><td>7 分钟</td><td>85 分钟</td><td>8</td></tr>
+      <tr><td>4 号线</td><td>万盛</td><td>西河</td><td>06:05</td><td>23:10</td><td>2 分 50 秒</td><td>6 分钟</td><td>70 分钟</td><td>10</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="bus">公交线路</h2>
+  <h3 id="bus-day">日间线路</h3>
+  <table>
+    <tr><th>线路</th><th>首末班</th><th>票价</th><th>途经主要站点</th><th>备注</th></tr>
+    <tr><td>1 路</td><td>06:00–22:00</td><td>2 元</td><td>火车站—春熙路—天府广场—文殊院—动物园</td><td>空调车</td></tr>
+    <tr><td>5 路</td><td>06:30–21:30</td><td>2 元</td><td>城北客运站—人民公园—宽窄巷子—杜甫草堂</td><td>途经景点</td></tr>
+  </table>
+  <h3 id="bus-night">夜间线路</h3>
+  <table>
+    <tr><th>线路</th><th>运营时间</th><th>票价</th><th>途经主要站点</th><th>发车间隔</th></tr>
+    <tr><td>夜 1 路</td><td>22:00–05:00</td><td>3 元</td><td>火车北站—骡马市—春熙路—九眼桥—火车东站</td><td>20 分钟</td></tr>
+  </table>
+
+  <h2 id="notice">出行提示</h2>
+  <div class="grid">
+    <div><h3>高峰时段</h3><p>工作日 7:30–9:30 和 17:30–19:30 是高峰，1 号线和 2 号线换乘站人流最大，建议预留时间。</p></div>
+    <div><h3>无障碍设施</h3><p>所有地铁站均设有无障碍电梯，部分老站点需要从指定出入口进入，可以向工作人员求助。</p></div>
+    <div><h3>失物招领</h3><p>在车上遗失物品，可以拨打服务热线，或者到终点站的服务中心登记，一般三天内可以找回。</p></div>
+  </div>
+</div>
+</body>
+</html>

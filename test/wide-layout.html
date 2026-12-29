@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1200">
+<title>城市生活指南 · 测试页：超宽布局</title>
+<style>
+  body { margin: 0; min-width: 1200px; font: 15px/1.7 "Microsoft YaHei", sans-serif; color: #222; background: #eef0f3; }
+  .promo { position: fixed; top: 0; left: 0; right: 0; height: 120px; background: #c0392b; color: #fff; z-index: 50; display: flex; align-items: center; justify-content: center; font-size: 22px; }
+  .wrap { width: 1200px; margin: 0 auto; padding-top: 120px; }
+  header.site { background: #1f3a5f; color: #fff; display: flex; align-items: center; height: 70px; padding: 0 24px; white-space: nowrap; }
+  header.site .logo { font-size: 24px; font-weight: bold; margin-right: 40px; }
+  nav.main-nav > ul { list-style: none; margin: 0; padding: 0; display: flex; }
+  nav.main-nav > ul > li { position: relative; }
+  nav.main-nav a { color: #fff; text-decoration: none; display: block; padding: 0 18px; line-height: 70px; }
+  nav.main-nav li ul { display: none; position: absolute; top: 70px; left: 0; background: #fff; list-style: none; padding: 8px 0; margin: 0; width: 200px; box-shadow: 0 4px 12px rgba(0,0,0,.2); }
+  nav.main-nav li:hover > ul { display: block; }
+  nav.main-nav li ul a { color: #222; line-height: 36px; }
+  .menu-toggle { display: none; }
+  .search { margin-left: auto; }
+  .search input { width: 260px; height: 32px; }
+  .cols { overflow: hidden; background: #fff; }
+  aside.sidebar { float: left; width: 220px; padding: 20px; background: #f7f7f7; }
+  .main { float: left; width: 700px; padding: 20px 30px; }
+  .right { float: left; width: 240px; padding: 20px; background: #fafafa; }
+  .hero-img { width: 1100px; height: 300px; display: block; }
+  .cards { display: flex; flex-wrap: nowrap; gap: 20px; margin: 20px 0; }
+  .card { width: 280px; flex: none; padding: 16px; border: 1px solid #ddd; border-radius: 6px; }
+  .clamp { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .tab-panel[hidden] { display: none; }
+  pre { background: #272822; color: #f8f8f2; padding: 12px; white-space: pre; }
+  table.prices { border-collapse: collapse; width: 1000px; }
+  table.prices td, table.prices th { border: 1px solid #ccc; padding: 6px 10px; white-space: nowrap; }
+  .cookie-consent { position: fixed; left: 0; right: 0; bottom: 0; background: #333; color: #fff; padding: 24px; z-index: 60; }
+  .newsletter-popup { position: fixed; inset: 0; background: rgba(0,0,0,.6); z-index: 70; display: flex; align-items: center; justify-content: center; }
+  .newsletter-popup div { background: #fff; width: 500px; padding: 40px; }
+  footer { background: #222; color: #aaa; padding: 30px; }
+  footer a { color: #ddd; margin-right: 20px; }
+</style>
+</head>
+<body>
+<div class="promo">🎉 年终大促：全场会员 5 折，仅剩 3 天！</div>
+<div class="wrap">
+  <header class="site">
+    <span class="logo">城市生活指南</span>
+    <button class="menu-toggle" aria-controls="primary-menu" aria-expanded="false">菜单</button>
+    <nav class="main-nav" aria-label="主导航">
+      <ul id="primary-menu">
+        <li><a href="wide-layout.html">首页</a></li>
+        <li><a href="table-layout.html">美食</a>
+          <ul>
+            <li><a href="table-layout.html#hotpot">火锅</a></li>
+            <li><a href="table-layout.html#noodles">面馆</a></li>
+            <li><a href="table-layout.html#dessert">甜品</a></li>
+          </ul>
+        </li>
+        <li><a href="data-tables.html">出行</a>
+          <ul>
+            <li><a href="data-tables.html">地铁时刻表</a></li>
+            <li><a href="data-tables.html#bus">公交线路</a>
+              <ul>
+                <li><a href="data-tables.html#bus-day">日间线路</a></li>
+                <li><a href="data-tables.html#bus-night">夜间线路</a></li>
+              </ul>
+            </li>
+          </ul>
+        </li>
+        <li><a href="shell.html">活动</a></li>
+        <li><a href="gbk.html">老字号</a></li>
+        <li><a href="#about">关于我们</a></li>
+      </ul>
+    </nav>
+    <form class="search" action="wide-layout.html" method="get">
+      <input type="search" name="q" placeholder="搜索本站">
+      <button>搜索</button>
+    </form>
+  </header>
+
+  <div class="cols">
+    <aside class="sidebar">
+      <h3>热门标签</h3>
+      <p>咖啡 · 书店 · 公园 · 博物馆 · 夜市 · 展览 · 徒步 · 亲子 · 宠物友好 · 免费景点</p>
+      <h3>本周推荐</h3>
+      <p>老城区的五家宝藏咖啡馆，周末去刚刚好。</p>
+    </aside>
+
+    <div class="main">
+      <h1>周末去哪儿：一份写给新市民的城市生活指南</h1>
+      <p>这是一个故意做得很"难用"的测试网页：页面宽度固定为 1200 像素，顶部有巨大的促销横幅，底部有 Cookie 提示，还有一个遮住全屏的订阅弹窗。在手机上直接打开，你会看到它挤成一团、需要左右拖动。</p>
+
+      <img class="hero-img" alt="城市风景" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="assets/wide.svg">
+
+      <h2>一、交通出行</h2>
+      <p>地铁覆盖了主要城区，早晚高峰建议错峰出行。更多线路信息请查看官方网站：https://www.example.com/transport/metro/timetable/line-1-to-line-12/weekday-and-weekend-schedule-2026-full-version.html</p>
+      <div class="cards">
+        <div class="card"><strong>地铁</strong><p>首班车 6:00，末班车 23:30。支持扫码进站，换乘最多步行 8 分钟。</p></div>
+        <div class="card"><strong>公交</strong><p>夜间线路覆盖主要商圈，凌晨 1 点前每 20 分钟一班。</p></div>
+        <div class="card"><strong>共享单车</strong><p>老城区道路窄，骑车往往比打车更快。注意停车区域。</p></div>
+        <div class="card"><strong>出租车</strong><p>起步价 10 元，夜间加收 20%。机场线路有固定价格。</p></div>
+      </div>
+
+      <h2>二、吃在本地</h2>
+      <div role="tablist" class="tabs">
+        <button role="tab" aria-selected="true" aria-controls="tab-hotpot" id="t1">火锅</button>
+        <button role="tab" aria-selected="false" aria-controls="tab-noodle" id="t2">面馆</button>
+        <button role="tab" aria-selected="false" aria-controls="tab-sweet" id="t3">甜品</button>
+      </div>
+      <div class="tab-panel" role="tabpanel" id="tab-hotpot"><p>本地火锅以牛油锅底为主，推荐毛肚、黄喉和鸭肠。人均 90 元左右。</p></div>
+      <div class="tab-panel" role="tabpanel" id="tab-noodle" hidden><p>早上的一碗面是本地人的日常，小面、豌杂面、牛肉面各有拥趸。</p></div>
+      <div class="tab-panel" role="tabpanel" id="tab-sweet" hidden><p>冰粉、凉糕和酒酿圆子是夏天的标配，夜市里随处可见。</p></div>
+
+      <h3>价格参考</h3>
+      <table class="prices">
+        <thead><tr><th>店名</th><th>类型</th><th>人均</th><th>营业时间</th><th>地址</th><th>评分</th><th>是否排队</th><th>推荐菜</th></tr></thead>
+        <tbody>
+          <tr><td>老码头火锅</td><td>火锅</td><td>95 元</td><td>11:00–02:00</td><td>解放路 18 号</td><td>4.7</td><td>周末需排队</td><td>毛肚、鸭肠</td></tr>
+          <tr><td>巷子面馆</td><td>面食</td><td>18 元</td><td>06:30–14:00</td><td>文化街 3 号</td><td>4.8</td><td>早高峰排队</td><td>豌杂面</td></tr>
+          <tr><td>阿婆甜品</td><td>甜品</td><td>25 元</td><td>13:00–23:00</td><td>夜市 B 区</td><td>4.6</td><td>不排队</td><td>冰粉</td></tr>
+        </tbody>
+      </table>
+
+      <h2>三、常见问题</h2>
+      <div class="faq">
+        <h4><button aria-expanded="false" aria-controls="faq1">外地人可以办公交卡吗？</button></h4>
+        <div id="faq1" hidden><p>可以，带身份证到任意地铁站服务台办理，押金 20 元。</p></div>
+        <h4><button aria-expanded="false" aria-controls="faq2">博物馆需要预约吗？</button></h4>
+        <div id="faq2" hidden><p>大部分博物馆需要提前一天在公众号预约，节假日名额紧张。</p></div>
+      </div>
+
+      <h2>四、读者来信</h2>
+      <p class="clamp">我是去年搬来的，一开始真的不习惯这里的坡坡坎坎，导航经常带我走到楼顶。后来慢慢发现，正是这些弯弯绕绕的小巷子，藏着最好吃的面馆和最安静的书店。现在每个周末我都会挑一条没走过的路，随便走走，总会有惊喜。希望这份指南能帮新来的朋友少走弯路，也希望你们能和我一样，慢慢爱上这座城市。</p>
+      <button class="more">展开全文</button>
+
+      <h3>代码示例</h3>
+      <pre>curl -X GET "https://api.example.com/v1/city/guide?district=all&amp;category=food,transport,events&amp;sort=popularity&amp;limit=100" -H "Authorization: Bearer xxxxx"</pre>
+
+      <h3>宣传视频</h3>
+      <iframe width="900" height="500" src="https://www.youtube.com/embed/dQw4w9WgXcQ" title="城市宣传片"></iframe>
+
+      <h2 id="about">五、关于我们</h2>
+      <p>本页面是 HumanWeb 的测试页，内容均为虚构。</p>
+    </div>
+
+    <div class="right">
+      <h3>天气</h3>
+      <p>今天多云，15–22°C，适合出门。</p>
+      <h3>广告</h3>
+      <p>城市年卡限时优惠，点击了解更多。</p>
+    </div>
+  </div>
+
+  <footer>
+    <a href="wide-layout.html">首页</a><a href="#about">联系我们</a><a href="#about">隐私政策</a><a href="#about">网站地图</a>
+    <p>© 2026 城市生活指南（测试页面）</p>
+  </footer>
+</div>
+
+<div class="cookie-consent">我们使用 Cookie 来改善你的浏览体验。继续浏览即表示你同意我们的 Cookie 政策。<button>同意</button> <button>拒绝</button></div>
+<div class="newsletter-popup"><div><h2>订阅我们的周报</h2><p>每周一封邮件，告诉你城市里最新鲜的去处。</p><input placeholder="邮箱"> <button>订阅</button></div></div>
+<script>document.querySelector('.promo').textContent += '（这段脚本不会在 HumanWeb 里运行）';</script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="300" viewBox="0 0 1100 300">
+  <defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8ec5ff"/><stop offset="1" stop-color="#ffe2b8"/></linearGradient></defs>
+  <rect width="1100" height="300" fill="url(#s)"/>
+  <circle cx="880" cy="90" r="40" fill="#fff4c2"/>
+  <path d="M0 300V190l60-30 40 20 50-60 60 40 40-20 70 50 50-30 60 10 40-50 80 40 50-20 60 30 70-60 60 50 50-20 60 30 60-40 60 30 50-20V300z" fill="#3d5a80"/>
+  <path d="M0 300V240l80-20 60 15 90-30 70 25 80-15 70 20 90-25 80 20 70-10 90 25 80-20 70 15 90-10 80 20V300z" fill="#293241"/>
+  <text x="40" y="60" font-family="sans-serif" font-size="34" fill="#1f3a5f" font-weight="bold">一张 1100 像素宽的图片</text>
+</svg>

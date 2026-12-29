@@ -1,0 +1,9 @@
+{
+  "name": "humanweb",
+  "private": true,
+  "type": "module",
+  "description": "HumanWeb：让每个网页都适合你的屏幕",
+  "scripts": {
+    "dev": "node dev/serve.js"
+  }
+}

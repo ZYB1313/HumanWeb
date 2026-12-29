@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>HumanWeb 书签版</title>
+  <meta name="theme-color" content="#f6f5f1">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="css/app.css">
+  <script>
+    try {
+      var p = JSON.parse(localStorage.getItem('hw.prefs') || '{}');
+      if (p.appTheme && p.appTheme !== 'auto') document.documentElement.setAttribute('data-theme', p.appTheme);
+    } catch (e) {}
+  </script>
+  <style>
+    .bm { max-width: 760px; margin: 0 auto; padding: calc(14px + env(safe-area-inset-top)) 20px calc(48px + env(safe-area-inset-bottom)); }
+    .bm-hero { text-align: center; padding: 36px 0 26px; }
+    .bm-hero h1 { margin: 0 0 12px; font-size: clamp(28px, 6vw, 40px); letter-spacing: -0.02em; line-height: 1.2; }
+    .bm-hero p { margin: 0 auto; max-width: 32em; color: var(--ink-2); }
+    .drag-zone { display: flex; flex-direction: column; align-items: center; gap: 12px; margin: 10px 0 34px; }
+    .bm-link {
+      display: inline-flex; align-items: center; gap: 10px; height: 54px; padding: 0 24px;
+      border-radius: 16px; background: var(--accent); color: var(--accent-ink); font-weight: 650; font-size: 17px;
+      text-decoration: none; box-shadow: var(--shadow-1); cursor: grab;
+    }
+    .bm-link svg { width: 26px; height: 26px; --logo-ink: var(--accent); --logo-accent: var(--accent); color: #fff; }
+    .drag-hint { font-size: 13.5px; color: var(--muted); }
+    .card { padding: 20px; border-radius: var(--radius); background: var(--surface); box-shadow: 0 0 0 1px var(--line); margin-bottom: 14px; }
+    .card h2 { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; font-size: 17px; }
+    .card h2 .num { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; background: var(--accent-soft); color: var(--accent); font-size: 14px; }
+    .card ol { margin: 0; padding-left: 1.3em; color: var(--ink-2); }
+    .card li { margin: 6px 0; }
+    .card li strong { color: var(--ink); }
+    .code-box { display: flex; gap: 8px; margin-top: 12px; }
+    .code-box textarea {
+      flex: 1; min-width: 0; height: 74px; resize: none; padding: 10px 12px; border-radius: 12px;
+      border: 1px solid var(--line-strong); background: var(--surface-2); color: var(--ink-2);
+      font: 12.5px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    .code-box .primary-btn { height: auto; }
+    .tabs-dev { display: flex; gap: 6px; margin: 0 0 14px; flex-wrap: wrap; }
+    .tabs-dev button { height: 36px; padding: 0 14px; border-radius: 99px; border: 1px solid var(--line-strong); background: var(--surface); font-size: 14px; color: var(--ink-2); }
+    .tabs-dev button[aria-selected="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+    .note { font-size: 13.5px; color: var(--muted); margin-top: 22px; line-height: 1.7; }
+    .note strong { color: var(--ink-2); }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-logo" viewBox="0 0 32 32"><rect x="1" y="1" width="30" height="30" rx="9" fill="currentColor"/><path d="M10 9v14M22 9v14M10 16h12" stroke="var(--logo-ink,#fff)" stroke-width="3" stroke-linecap="round" fill="none"/><circle cx="16" cy="16" r="2.2" fill="var(--logo-accent,#7fe0d6)"/></symbol>
+      <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    </defs>
+  </svg>
+  <main class="bm">
+    <header class="home-top">
+      <a class="brand" href="./"><svg class="brand-mark"><use href="#i-logo"/></svg><span>HumanWeb</span></a>
+      <a class="pill-link" href="./"><svg><use href="#i-back"/></svg><span>返回首页</span></a>
+    </header>
+
+    <section class="bm-hero">
+      <h1>HumanWeb 书签版</h1>
+      <p>在你正在看的网页上直接运行。需要登录的网页、靠脚本显示内容的网页，用它最合适。原网页的功能和登录状态都会保留。</p>
+    </section>
+
+    <div class="drag-zone">
+      <a class="bm-link" id="bm-link" href="#"><svg><use href="#i-logo"/></svg>HumanWeb</a>
+      <span class="drag-hint" id="drag-hint">电脑上：把这个按钮拖到浏览器的书签栏</span>
+    </div>
+
+    <div class="tabs-dev" role="tablist">
+      <button role="tab" data-dev="desktop" aria-selected="true">电脑</button>
+      <button role="tab" data-dev="ios" aria-selected="false">iPhone / iPad</button>
+      <button role="tab" data-dev="android" aria-selected="false">安卓手机 / 平板</button>
+    </div>
+
+    <section class="card" data-panel="desktop">
+      <h2><span class="num">1</span>添加书签</h2>
+      <ol>
+        <li>如果看不到书签栏，按 <strong>Ctrl + Shift + B</strong>（Mac 上是 <strong>⌘ + Shift + B</strong>）显示它。</li>
+        <li>把上面绿色的 <strong>HumanWeb</strong> 按钮拖到书签栏上。</li>
+        <li>打开任意难用的网页，点一下书签栏里的 <strong>HumanWeb</strong>。</li>
+      </ol>
+    </section>
+
+    <section class="card" data-panel="ios" hidden>
+      <h2><span class="num">1</span>复制书签代码</h2>
+      <div class="code-box">
+        <textarea readonly aria-label="书签代码" class="bm-code"></textarea>
+        <button class="primary-btn copy-btn" type="button">复制</button>
+      </div>
+      <h2 style="margin-top:20px"><span class="num">2</span>在 Safari 里添加书签</h2>
+      <ol>
+        <li>在 Safari 里打开任意网页（比如本页），点底部的 <strong>分享</strong> 按钮，选 <strong>添加书签</strong>，名字改成 <strong>HumanWeb</strong>，保存。</li>
+        <li>点 <strong>书签</strong> 图标，找到刚才的书签，左滑或点 <strong>编辑</strong>。</li>
+        <li>把书签的<strong>网址</strong>整个删掉，粘贴刚才复制的代码，保存。</li>
+        <li>以后在任意网页上打开书签，点 <strong>HumanWeb</strong> 就能运行。</li>
+      </ol>
+    </section>
+
+    <section class="card" data-panel="android" hidden>
+      <h2><span class="num">1</span>复制书签代码</h2>
+      <div class="code-box">
+        <textarea readonly aria-label="书签代码" class="bm-code"></textarea>
+        <button class="primary-btn copy-btn" type="button">复制</button>
+      </div>
+      <h2 style="margin-top:20px"><span class="num">2</span>在 Chrome 里添加书签</h2>
+      <ol>
+        <li>在 Chrome 里打开本页，点右上角 <strong>⋮</strong> 里的 <strong>☆</strong> 添加书签。</li>
+        <li>点屏幕下方出现的 <strong>修改</strong>，名字改成 <strong>HumanWeb</strong>，把网址换成刚才复制的代码，保存。</li>
+        <li>以后在任意网页上，点地址栏，输入 <strong>HumanWeb</strong>，在建议列表里点那个书签就能运行。</li>
+      </ol>
+    </section>
+
+    <p class="note">
+      <strong>注意：</strong>少数网站（比如一些银行、邮箱和大型社交网站）出于安全设置，禁止网页加载外部脚本，书签版在这些网站上会无法运行，这时会提示你改用 HumanWeb 网页版打开。<br>
+      书签版只在你自己的浏览器里运行，不会把网页内容发送到任何地方。再点一次书签可以打开或关闭面板，选"恢复原样"会刷新网页。
+    </p>
+  </main>
+
+  <script>
+    (function () {
+      var site = new URL('./', location.href).href;
+      var code =
+        "javascript:(function(){var d=document,s=d.createElement('script');" +
+        "s.src='" + site + "js/inpage.js?v='+Date.now();" +
+        "s.onerror=function(){if(confirm('这个网页禁止加载外部脚本，书签版无法运行。要改用 HumanWeb 网页版打开吗？'))location.href='" + site + "?url='+encodeURIComponent(location.href)};" +
+        "(d.head||d.documentElement).appendChild(s)})();";
+      document.getElementById('bm-link').setAttribute('href', code);
+      document.getElementById('bm-link').addEventListener('click', function (e) {
+        e.preventDefault();
+        document.getElementById('drag-hint').textContent = '不要点击，请把它拖到书签栏上。手机请看下面的步骤。';
+      });
+      document.querySelectorAll('.bm-code').forEach(function (t) { t.value = code; });
+      document.querySelectorAll('.copy-btn').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var t = b.parentNode.querySelector('textarea');
+          var done = function () { b.textContent = '已复制'; setTimeout(function () { b.textContent = '复制'; }, 1800); };
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(done, function () { t.select(); document.execCommand('copy'); done(); });
+          else { t.select(); document.execCommand('copy'); done(); }
+        });
+      });
+      var tabs = document.querySelectorAll('[data-dev]');
+      function pick(dev) {
+        tabs.forEach(function (b) { b.setAttribute('aria-selected', String(b.dataset.dev === dev)); });
+        document.querySelectorAll('[data-panel]').forEach(function (p) { p.hidden = p.dataset.panel !== dev; });
+      }
+      tabs.forEach(function (b) { b.addEventListener('click', function () { pick(b.dataset.dev); }); });
+      var ua = navigator.userAgent;
+      if (/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) pick('ios');
+      else if (/Android/.test(ua)) pick('android');
+    })();
+  </script>
+</body>
+</html>
