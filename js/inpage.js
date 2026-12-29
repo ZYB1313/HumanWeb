@@ -57,6 +57,16 @@
     E.fixLazyMedia(document);
     const result = E.adapt(document, window, { mode: 'restructure' });
 
+    // 精简模式（默认开启）：少图、少字、去掉页脚杂项，保留交互
+    let lite = true;
+    try {
+      lite = localStorage.getItem('hw.lite') !== '0';
+    } catch {
+      lite = true;
+    }
+    let liteReport = lite ? E.simplify(document, window) : null;
+    if (lite) E.adapt(document, window, { mode: 'repair' }); // 隐藏内容后再检查一次溢出
+
     // ---------- 界面（放在 Shadow DOM 里，不受网页样式影响） ----------
 
     const host = document.createElement('div');
@@ -87,6 +97,7 @@
         </div>
         <div class="body"></div>
         <footer>
+          <button data-act="lite" class="wide"></button>
           <button data-act="reader">阅读模式</button>
           <button data-act="fit">整页缩放</button>
           <button data-act="web">在网页版打开</button>
@@ -102,6 +113,11 @@
     const scrim = $('.scrim');
     const body = $('.body');
     let tab = result.nav.length ? 'nav' : 'toc';
+
+    function syncLiteButton() {
+      $('[data-act="lite"]').textContent = lite ? '显示图片和全文' : '精简：隐藏图片、折叠长文字';
+    }
+    syncLiteButton();
 
     function open() {
       panel.hidden = false;
@@ -210,7 +226,20 @@
       const act = e.target.closest('[data-act]');
       if (!act) return;
       const a = act.dataset.act;
-      if (a === 'reset') location.reload();
+      if (a === 'lite') {
+        lite = !lite;
+        try {
+          localStorage.setItem('hw.lite', lite ? '1' : '0');
+        } catch {
+          /* 有的网页禁止写入，不影响本次使用 */
+        }
+        if (lite) liteReport = E.simplify(document, window);
+        else E.setLite(document, false);
+        E.adapt(document, window, { mode: 'repair' });
+        syncLiteButton();
+        toast(lite ? '已精简：图片已隐藏，长文字已折叠' : '已显示全部图片和文字');
+        close();
+      } else if (a === 'reset') location.reload();
       else if (a === 'web') location.href = WEB + '?url=' + encodeURIComponent(location.href);
       else if (a === 'fit') {
         const z = E.fitToWidth(document);
@@ -263,6 +292,7 @@
       timer = setTimeout(() => {
         if (runs++ > 30) return;
         try {
+          if (lite) E.simplify(document, window);
           E.adapt(document, window, { mode: 'repair' });
         } catch (e) {
           console.warn('HumanWeb', e);
@@ -282,8 +312,13 @@
 
     const r = result.report;
     const parts = [];
+    if (liteReport) {
+      if (liteReport.images) parts.push('隐藏 ' + liteReport.images + ' 张图片');
+      if (liteReport.clamped) parts.push('折叠 ' + liteReport.clamped + ' 段长文字');
+      if (liteReport.junk) parts.push('删除 ' + liteReport.junk + ' 处页脚和杂项');
+    }
     if (r.overflow) parts.push('修复 ' + r.overflow + ' 处溢出');
-    if (result.nav.length) parts.push('导航已收进右下角按钮');
+    if (result.nav.length) parts.push('导航在右下角');
     toast(parts.length ? 'HumanWeb：' + parts.join('，') : 'HumanWeb 已启用，点右下角按钮查看导航和目录');
   }
 
@@ -324,6 +359,7 @@ ul{list-style:none;margin:0;padding:0}
 .toc a{display:block;padding:8px 12px;border-radius:9px;color:var(--ink2);text-decoration:none;font-size:14px}.toc a:hover{background:var(--bg2);color:var(--ink)}
 footer{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 14px 14px;border-top:1px solid var(--line)}
 footer button{height:42px;border-radius:12px;background:var(--bg2);font-size:14px}footer button:hover{background:var(--soft);color:var(--accent)}
+footer button.wide{grid-column:1/-1;background:var(--soft);color:var(--accent);font-weight:600}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));max-width:calc(100vw - 32px);padding:11px 16px;border-radius:14px;background:var(--ink);color:var(--bg);font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
 .reader{position:fixed;inset:0;overflow-y:auto;background:#fbfaf7;color:#1f2328}
 @media (prefers-color-scheme:dark){.reader{background:#15181a;color:#e4e6e8}}

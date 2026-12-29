@@ -632,7 +632,7 @@ a.hw-embed{display:flex!important;align-items:center;gap:12px;max-width:100%;mar
     const todo = [];
     for (let i = 0; i < all.length && i < MAX_ELEMENTS; i++) {
       const el = all[i];
-      if (isUi(el)) continue;
+      if (isUi(el) || el.hasAttribute('data-hw-clamp')) continue; // 精简模式自己的折叠，不要解除
       const cs = win.getComputedStyle(el);
       const clamp = cs.webkitLineClamp && cs.webkitLineClamp !== 'none';
       const capped = cs.maxHeight !== 'none' && cs.overflowY === 'hidden' && el.scrollHeight > el.clientHeight + 30;
@@ -969,6 +969,171 @@ a.hw-embed{display:flex!important;align-items:center;gap:12px;max-width:100%;mar
     return sw > vw + 1 ? vw / sw : 1;
   }
 
+  // ---------- 10.5 精简模式：少图、少字、保留交互 ----------
+
+  const LITE_CSS = `
+html.hw-lite [data-hw-lite~="hide"]{display:none!important}
+html.hw-lite [data-hw-lite~="nobg"]{background-image:none!important;min-height:0!important}
+html.hw-lite [data-hw-lite~="auto"]{height:auto!important;min-height:0!important}
+html.hw-lite [data-hw-clamp]:not([data-hw-open]){display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:3!important;line-clamp:3!important;overflow:hidden!important;max-height:none!important}
+.hw-more,.hw-alt{display:none!important}
+html.hw-lite .hw-more{display:inline-flex!important;align-items:center;margin:2px 0 12px;padding:6px 14px;border:1px solid rgba(13,115,119,.45);border-radius:999px;background:transparent;color:#0d7377;font:600 13px/1.4 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;cursor:pointer}
+html.hw-lite .hw-alt{display:inline!important;font-size:.92em;text-decoration:underline}
+html.hw-lite a,html.hw-lite button,html.hw-lite [role="button"],html.hw-lite input,html.hw-lite select,html.hw-lite textarea,html.hw-lite summary{pointer-events:auto!important}
+`;
+  const JUNK_RE = /(^|[\s_-])(ads?|adv|advert\w*|sponsor\w*|promo\w*|banner\w*|share\w*|social|qr-?code|qrcode|erweima|download-?app|app-?download|open-?app|copyright|cookie\w*|consent|gdpr|newsletter|subscribe|recommend-?ad|float-?ad|backtop|back-?to-?top|gotop|go-?top)([\s_-]|$)/i;
+  const INTERACTIVE = 'a[href],button,input,select,textarea,summary,label,[role="button"],[role="link"],[role="tab"],[role="menuitem"],[onclick],[tabindex]:not([tabindex="-1"])';
+
+  function liteMark(el, tag) {
+    const cur = (el.getAttribute('data-hw-lite') || '').split(' ').filter(Boolean);
+    if (!cur.includes(tag)) cur.push(tag);
+    el.setAttribute('data-hw-lite', cur.join(' '));
+  }
+
+  /**
+   * 精简：隐藏图片和装饰，删掉页脚和杂项，长段文字折叠成 3 行并加"展开"。
+   * 只加标记和样式，不删除元素，去掉 html 上的 hw-lite 类即可完全还原。
+   * 可以重复调用，只处理新出现的内容。
+   */
+  function simplify(doc, win) {
+    const report = { images: 0, junk: 0, clamped: 0 };
+    if (!doc.getElementById('hw-lite-css')) {
+      const st = doc.createElement('style');
+      st.id = 'hw-lite-css';
+      st.textContent = LITE_CSS;
+      (doc.head || doc.documentElement).appendChild(st);
+    }
+    doc.documentElement.classList.add('hw-lite');
+    const body = doc.body;
+    if (!body) return report;
+    const main = mainContent(doc);
+    const seen = (el) => el.hasAttribute('data-hw-lite-seen');
+    const see = (el) => el.setAttribute('data-hw-lite-seen', '');
+    const protectedEl = (el) => el === body || el === doc.documentElement || el === main || el.contains(main) || isUi(el);
+
+    // 1. 页脚、广告、分享栏、二维码、版权等
+    const junkSel = 'footer,[role="contentinfo"],#footer,.footer,#foot,.foot,.site-footer,.page-footer,#bottom,.bottom-bar,iframe,object,embed,marquee';
+    for (const el of doc.querySelectorAll(junkSel)) {
+      if (seen(el) || protectedEl(el)) continue;
+      see(el);
+      if (el.tagName === 'FOOTER' && el.closest('article') && el.closest('article') !== el && text(el).length < 200 && el.querySelector(INTERACTIVE)) continue;
+      liteMark(el, 'hide');
+      report.junk++;
+    }
+    for (const el of body.getElementsByTagName('*')) {
+      if (seen(el) || protectedEl(el)) continue;
+      const label = [el.id, typeof el.className === 'string' ? el.className : ''].join(' ');
+      if (!label.trim() || !JUNK_RE.test(label)) continue;
+      // 名字像广告、但其实装着大段正文或表单的，不能删
+      if (text(el).length > 1500 || el.querySelector('form input:not([type="hidden"]),textarea')) continue;
+      see(el);
+      liteMark(el, 'hide');
+      report.junk++;
+    }
+
+    // 2. 图片、视频、画布、大图标
+    const media = body.querySelectorAll('img,picture,video,audio,canvas,svg,figure,[role="img"]');
+    for (const el of media) {
+      if (seen(el) || isUi(el) || el.closest('[data-hw-lite~="hide"]')) continue;
+      if (el.tagName.toLowerCase() === 'svg' && el.parentElement && el.parentElement.closest('svg')) continue;
+      see(el);
+      const r = el.getBoundingClientRect();
+      const host = el.closest('a,button,[role="button"],label,summary');
+      const small = r.width <= 40 && r.height <= 40;
+      if (small && (host || el.tagName.toLowerCase() === 'svg')) continue; // 按钮和链接里的小图标要留着
+      if (el.tagName === 'FIGURE') {
+        const caption = el.querySelector('figcaption');
+        if (text(el).length - (caption ? text(caption).length : 0) > 40 || el.querySelector(INTERACTIVE)) continue;
+      }
+      liteMark(el, 'hide');
+      report.images++;
+      // 链接或按钮只有这张图：换成文字，保证还能点
+      if (host && !text(host) && !host.querySelector('.hw-alt')) {
+        const alt = el.getAttribute('alt') || el.getAttribute('aria-label') || el.getAttribute('title') || host.getAttribute('aria-label') || host.getAttribute('title') || '';
+        const span = doc.createElement('span');
+        span.className = 'hw-alt';
+        span.textContent = alt.trim().slice(0, 40) || (host.tagName === 'A' ? '图片链接' : '按钮');
+        host.appendChild(span);
+      }
+    }
+
+    // 3. 背景大图，以及去掉图片后变空的大块区域
+    const all = body.getElementsByTagName('*');
+    const bgTodo = [];
+    const emptyTodo = [];
+    for (let i = 0; i < all.length && i < MAX_ELEMENTS; i++) {
+      const el = all[i];
+      if (isUi(el) || el.closest('[data-hw-lite~="hide"]')) continue;
+      const cs = win.getComputedStyle(el);
+      if (cs.display === 'none') continue;
+      const r = el.getBoundingClientRect();
+      if (cs.backgroundImage && cs.backgroundImage.includes('url(') && r.width * r.height > 120 * 80 && !el.matches(INTERACTIVE)) bgTodo.push(el);
+      if (r.height > 80 && !protectedEl(el) && !text(el) && !el.querySelector(INTERACTIVE + ',iframe,video')) {
+        const visibleMedia = [...el.querySelectorAll('img,svg,canvas,picture')].some((m) => !m.closest('[data-hw-lite~="hide"]'));
+        if (!visibleMedia) emptyTodo.push(el);
+      }
+    }
+    for (const el of bgTodo) {
+      liteMark(el, 'nobg');
+      if (!text(el)) liteMark(el, 'auto');
+      report.images++;
+    }
+    for (const el of emptyTodo) {
+      if (emptyTodo.some((o) => o !== el && o.contains(el))) continue;
+      liteMark(el, 'hide');
+    }
+
+    // 4. 长段纯文字：折叠成 3 行
+    const blocks = body.querySelectorAll('p,blockquote,dd,li,div,section,td');
+    for (const el of blocks) {
+      if (el.hasAttribute('data-hw-clamp') || isUi(el) || el.closest('[data-hw-lite~="hide"],nav,[data-hw-nav],header,form,pre,code,[contenteditable]')) continue;
+      // 只折叠"叶子"文字块：里面没有其他块级段落
+      if (el.querySelector('p,div,section,blockquote,ul,ol,table,dl,h1,h2,h3,h4,h5,h6,pre')) continue;
+      const t = text(el);
+      if (t.length < 60) continue;
+      // 按实际显示的行数判断：手机上超过 4 行才折叠
+      const cs = win.getComputedStyle(el);
+      const lh = px(cs.lineHeight) || px(cs.fontSize) * 1.6 || 24;
+      if (el.getBoundingClientRect().height < lh * 4.5) continue;
+      const links = [...el.querySelectorAll('a[href]')].reduce((n, a) => n + text(a).length, 0);
+      if (links / t.length > 0.3 || el.querySelector('button,input,select,textarea,[role="button"]')) continue;
+      el.setAttribute('data-hw-clamp', '');
+      const more = doc.createElement('button');
+      more.type = 'button';
+      more.className = 'hw-more';
+      more.setAttribute('data-hw-ui', '');
+      more.textContent = '展开全文';
+      el.insertAdjacentElement('afterend', more);
+      report.clamped++;
+    }
+
+    // "展开"按钮：用事件委托，只绑定一次
+    if (!doc.documentElement.hasAttribute('data-hw-lite-bound')) {
+      doc.documentElement.setAttribute('data-hw-lite-bound', '');
+      doc.addEventListener(
+        'click',
+        (e) => {
+          const btn = e.target.closest && e.target.closest('.hw-more');
+          if (!btn) return;
+          e.preventDefault();
+          e.stopPropagation();
+          const block = btn.previousElementSibling;
+          if (!block) return;
+          const open = block.hasAttribute('data-hw-open');
+          if (open) block.removeAttribute('data-hw-open');
+          else block.setAttribute('data-hw-open', '');
+          btn.textContent = open ? '展开全文' : '收起';
+        },
+        true,
+      );
+    }
+    return report;
+  }
+
+  function setLite(doc, on) {
+    doc.documentElement.classList.toggle('hw-lite', !!on);
+  }
+
   // ---------- 11. 总流程 ----------
 
   /**
@@ -1094,6 +1259,8 @@ ${article.partial ? '<div class="hw-note">这里只显示了网页提供的摘�
     serialize,
     injectRepairCss,
     adapt,
+    simplify,
+    setLite,
     extractNav,
     buildToc,
     fitToWidth,

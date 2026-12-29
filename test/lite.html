@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>周末市集 · 测试页：精简模式</title>
+<style>
+  body { margin: 0; font: 16px/1.7 -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; color: #222; }
+  .site-header { display: flex; align-items: center; gap: 12px; padding: 10px 16px; background: #fff; border-bottom: 1px solid #eee; }
+  .site-header .logo img { width: 120px; height: 40px; display: block; }
+  .site-header nav ul { list-style: none; display: flex; gap: 14px; margin: 0; padding: 0; }
+  .site-header .tagline { color: #888; font-size: 13px; }
+  .login-btn { margin-left: auto; padding: 6px 14px; border: 0; border-radius: 6px; background: #e4572e; color: #fff; }
+  .hero-banner { height: 260px; background: url(assets/wide.svg) center/cover; display: flex; align-items: flex-end; }
+  .hero-banner img { display: none; }
+  main { max-width: 720px; margin: 0 auto; padding: 16px; }
+  .cover { width: 100%; height: auto; border-radius: 8px; }
+  .share-bar { display: flex; gap: 10px; margin: 14px 0; }
+  .share-bar a { display: inline-block; width: 36px; height: 36px; border-radius: 50%; background: #ddd; }
+  .ad-box { margin: 20px 0; padding: 30px; background: #fff3cd; text-align: center; }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0; }
+  .actions button { padding: 10px 16px; border-radius: 8px; border: 1px solid #ccc; background: #f7f7f7; }
+  .icon-btn { width: 40px; height: 40px; padding: 0 !important; display: inline-grid; place-items: center; }
+  .site-footer { margin-top: 40px; padding: 30px 16px; background: #222; color: #aaa; }
+  .qrcode img { width: 100px; height: 100px; }
+</style>
+</head>
+<body>
+<header class="site-header">
+  <a class="logo" href="lite.html"><img alt="周末市集" src="assets/wide.svg"></a>
+  <span class="tagline">发现城市里的好东西</span>
+  <nav aria-label="主导航">
+    <ul>
+      <li><a href="lite.html">首页</a></li>
+      <li><a href="wide-layout.html">城市指南</a></li>
+      <li><a href="data-tables.html">交通</a></li>
+      <li><a href="table-layout.html">美食</a></li>
+    </ul>
+  </nav>
+  <button class="login-btn" id="login">登录</button>
+</header>
+
+<section class="hero-banner"><img src="assets/wide.svg" alt=""></section>
+
+<main>
+  <h1>这个周末，去江边市集逛逛</h1>
+  <img class="cover" src="assets/wide.svg" alt="市集封面">
+  <div class="share-bar"><a href="#" aria-label="分享到微信"></a><a href="#" aria-label="分享到微博"></a><a href="#" aria-label="复制链接"></a></div>
+
+  <p>每到周末，江边的空地上就会搭起几十个摊位，从手作饰品到本地小吃，从旧书到植物，几乎什么都能找到。摊主大多是附近的年轻人，有人辞职做起了陶艺，有人把家里的老物件拿出来交换。逛市集最有意思的不是买东西，而是和摊主聊天，听他们讲每件东西背后的故事。今年的市集还新增了一个音乐角，傍晚会有乐队现场演出，大家可以坐在草地上边吃边听。</p>
+
+  <figure><img src="assets/wide.svg" alt="市集现场"><figcaption>去年夏天的市集现场</figcaption></figure>
+
+  <h2>怎么参加</h2>
+  <p>市集周六、周日下午两点开始，晚上九点结束。入场免费，不需要预约。如果你想摆摊，需要提前一周在公众号报名，每个摊位收取五十元的场地费，用于支付桌椅租借和清洁费用。报名的人很多，名额有限，建议尽早。现场有饮用水补给点和垃圾分类站，请大家自带购物袋，尽量减少一次性用品。</p>
+
+  <div class="actions">
+    <button id="like">👍 点赞 <span id="like-n">0</span></button>
+    <button id="fav">☆ 收藏</button>
+    <button class="icon-btn" id="more" aria-label="更多"><svg width="20" height="20" viewBox="0 0 20 20"><circle cx="4" cy="10" r="2"/><circle cx="10" cy="10" r="2"/><circle cx="16" cy="10" r="2"/></svg></button>
+    <a href="data-tables.html"><img src="assets/wide.svg" alt="查看交通路线" width="160" height="44"></a>
+  </div>
+
+  <form id="signup">
+    <label>报名摆摊：<input id="name" placeholder="你的名字"></label>
+    <button type="submit">提交报名</button>
+    <p id="result" aria-live="polite"></p>
+  </form>
+
+  <div class="ad-box">广告：城市年卡限时 8 折，立即抢购！</div>
+
+  <h2>注意事项</h2>
+  <ul>
+    <li>市集现场人多，请照看好随身物品和小朋友。</li>
+    <li>下雨天市集会暂停，具体以当天上午的公众号通知为准。</li>
+  </ul>
+</main>
+
+<footer class="site-footer">
+  <div class="qrcode"><img src="assets/wide.svg" alt="二维码">扫码关注公众号</div>
+  <p class="copyright">© 2026 周末市集（测试页面）　沪ICP备00000000号</p>
+  <p><a href="lite.html">关于我们</a> · <a href="lite.html">联系方式</a> · <a href="lite.html">隐私政策</a></p>
+</footer>
+
+<script>
+  // 这些交互靠网页自己的脚本，精简后必须仍然能用
+  var n = 0;
+  document.getElementById('like').onclick = function () { document.getElementById('like-n').textContent = ++n; };
+  document.getElementById('fav').onclick = function () { this.textContent = this.textContent.indexOf('☆') === 0 ? '★ 已收藏' : '☆ 收藏'; };
+  document.getElementById('more').onclick = function () { this.setAttribute('data-clicked', '1'); };
+  document.getElementById('login').onclick = function () { this.textContent = '已登录'; };
+  document.getElementById('signup').onsubmit = function (e) { e.preventDefault(); document.getElementById('result').textContent = '报名成功：' + document.getElementById('name').value; };
+</script>
+</body>
+</html>
