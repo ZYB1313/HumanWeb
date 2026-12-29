@@ -431,13 +431,28 @@
           S.timedOut = true;
           ac.abort();
         }, 25000);
-        const slow = setTimeout(() => {
-          if (token === S.token) showLoading('原网站响应有点慢，还在等待…');
+        S.relayDown = false;
+        let settled = false;
+        const viaRelay = new URL(url).origin !== location.origin;
+        // 等了 7 秒还没结果：顺便检查中转站本身能不能连上，区分"原网站慢"和"连不上中转站"
+        const slow = setTimeout(async () => {
+          if (token !== S.token || settled) return;
+          showLoading(viaRelay ? '有点慢，正在检查网络…' : '原网站响应有点慢，还在等待…');
+          if (!viaRelay) return;
+          const ok = await probeRelay();
+          if (token !== S.token || settled) return;
+          if (!ok) {
+            S.relayDown = true;
+            ac.abort();
+          } else {
+            showLoading('网络正常，原网站响应有点慢，还在等待…');
+          }
         }, 7000);
         let fetched;
         try {
           fetched = await fetchPage(url, ac.signal);
         } finally {
+          settled = true;
           clearTimeout(timer);
           clearTimeout(slow);
         }
@@ -496,7 +511,12 @@
       }
     } catch (e) {
       if (e.hw) throw e;
-      if (signal.aborted) throw S.timedOut ? hwErr('timeout') : e;
+      if (signal.aborted) {
+        if (S.relayDown) throw hwErr('relay_unreachable');
+        if (S.timedOut) throw hwErr(u.origin !== location.origin && !(await probeRelay()) ? 'relay_unreachable' : 'timeout');
+        throw e;
+      }
+      if (u.origin !== location.origin && !(await probeRelay())) throw hwErr('relay_unreachable');
       throw hwErr('network');
     }
     const type = res.headers.get('Content-Type') || '';
@@ -507,6 +527,32 @@
       html = '<!DOCTYPE html><title>' + E.escapeHtml(hostOf(finalUrl)) + '</title><pre style="white-space:pre-wrap;font:15px/1.7 ui-monospace,monospace;padding:16px">' + E.escapeHtml(html) + '</pre>';
     }
     return { html, finalUrl, status, type };
+  }
+
+  /**
+   * 检查中转站能不能连上：让它抓一个很快的小网页。
+   * 只要中转站有回应（哪怕是拒绝），就说明网络是通的。结果缓存 1 分钟。
+   */
+  let probeCache = null;
+  async function probeRelay() {
+    const base = proxyBase();
+    if (!base) return false;
+    if (probeCache && Date.now() - probeCache.t < 60000) return probeCache.ok;
+    const ac = new AbortController();
+    const timer = setTimeout(() => ac.abort(), 8000);
+    let ok = false;
+    try {
+      const p = new URL(base);
+      p.searchParams.set('url', 'https://example.com/');
+      const res = await fetch(p.href, { signal: ac.signal, credentials: 'omit', cache: 'no-store' });
+      ok = res.status > 0;
+    } catch {
+      ok = false;
+    } finally {
+      clearTimeout(timer);
+    }
+    probeCache = { ok, t: Date.now() };
+    return ok;
   }
 
   const CHALLENGE_RE = /cf-browser-verification|challenge-platform|cf_chl_opt|<title>\s*(just a moment|attention required)|captcha-delivery|px-captcha|_incapsula_|安全验证|人机验证|请完成验证/i;
@@ -1270,7 +1316,13 @@
       method_not_allowed: ['alert', '请求方式不对', msg || '中转站只支持读取网页。', ['original', 'retry']],
       timeout: ['alert', '原网站响应太慢', '等了很久也没有返回内容。可以重试，或者直接打开原网页。', ['original', 'retry']],
       upstream_unreachable: ['alert', '连不上原网站', '网址可能写错了，或者原网站暂时无法访问。', ['original', 'retry', 'home']],
-      network: ['alert', '连不上中转站', '请检查网络连接。如果一直这样，可能是中转站的地址配置有误。', ['retry', 'original']],
+      network: ['alert', '网络出错了', '请检查网络连接后重试。', ['retry', 'original']],
+      relay_unreachable: [
+        'alert',
+        '连不上 HumanWeb 中转站',
+        '你现在的网络访问不了中转站（Cloudflare 的 workers.dev 地址），所以没法替你获取网页。这在中国大陆网络下很常见。可以直接打开原网页，或者改用书签版——它不需要中转站。',
+        ['original', 'bookmarklet', 'retry'],
+      ],
       proxy_error: ['alert', '中转站出错了', msg || '中转站返回了意外的结果。', ['retry', 'original']],
       too_large: ['alert', '网页太大了', '这个网页超过 5 MB，HumanWeb 处理不了。', ['original', 'home']],
       too_many_redirects: ['alert', '网页跳转次数太多', '原网站一直在重定向，可能需要登录或有其他限制。', ['original', 'bookmarklet']],
@@ -1350,6 +1402,7 @@
         el.type = 'button';
         el.addEventListener('click', () => {
           if (act === 'retry') {
+            probeCache = null;
             cache.delete(stripHash(S.url));
             load(S.url, true);
           } else if (act === 'home') {
