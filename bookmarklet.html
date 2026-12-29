@@ -41,6 +41,8 @@
       font: 12.5px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     }
     .code-box .primary-btn { height: auto; }
+    .code-box.stack { flex-direction: column; }
+    .code-box.stack textarea { flex: none; width: 100%; height: 90px; }
     .tabs-dev { display: flex; gap: 6px; margin: 0 0 14px; flex-wrap: wrap; }
     .tabs-dev button { height: 36px; padding: 0 14px; border-radius: 99px; border: 1px solid var(--line-strong); background: var(--surface); font-size: 14px; color: var(--ink-2); }
     .tabs-dev button[aria-selected="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
@@ -102,30 +104,38 @@
     </section>
 
     <section class="card" data-panel="android" hidden>
-      <h2><span class="num">1</span>复制书签代码</h2>
-      <div class="code-box">
-        <textarea readonly aria-label="书签代码" class="bm-code"></textarea>
-        <button class="primary-btn copy-btn" type="button">复制</button>
-      </div>
-      <h2 style="margin-top:20px"><span class="num">2</span>在 Chrome 里添加书签</h2>
+      <h2><span class="num">A</span>最省事：每个网页右下角一个 H 按钮</h2>
+      <p class="note" style="margin:0 0 10px">安卓 Chrome 不允许直接点书签运行脚本。换用支持"用户脚本"的浏览器，装一次之后，每个网页右下角都会有一个小 H 按钮，点一下就整理。网页有溢出时按钮会变亮。</p>
       <ol>
-        <li>在 Chrome 里打开本页，点右上角 <strong>⋮</strong> 里的 <strong>☆</strong> 添加书签。</li>
-        <li>点 <strong>⋮ → 书签</strong>，找到刚才的书签，点它右边的 <strong>⋮ → 修改</strong>。名称改成 <strong>hwhw</strong>（越特别越容易搜到），网址全部删掉，换成刚才复制的代码，保存。</li>
-        <li>以后在任意网页上，点地址栏，输入 <strong>hwhw</strong>，在建议列表里点带 <strong>☆</strong> 的那一项。页面底部出现"HumanWeb 正在加载…"就说明运行了。</li>
+        <li><strong>Via 浏览器</strong>（国内应用商店可下载，约 1 MB）：在 Via 里打开下面的"安装用户脚本"链接，按提示安装。如果没有提示，就进 <strong>设置 → 脚本 → 添加</strong>，把下面复制的脚本粘贴进去保存。</li>
+        <li><strong>Firefox</strong>：先在 Firefox 的附加组件里安装 <strong>Violentmonkey</strong>，再打开下面的链接，点"安装"。</li>
       </ol>
-      <p class="note" style="margin-top:12px"><strong>注意：</strong>从"书签"列表里直接点它不会生效，一定要在想整理的网页上，通过地址栏的建议来点。</p>
+      <a class="primary-btn" href="humanweb.user.js" style="width:100%;height:48px;margin-top:12px">安装用户脚本</a>
+      <div class="code-box stack">
+        <textarea readonly aria-label="用户脚本" class="us-code">正在读取…</textarea>
+        <button class="ghost-wide copy-btn" type="button">复制脚本（Via 手动添加时用）</button>
+      </div>
 
-      <h2 style="margin-top:22px"><span class="num">?</span>地址栏里搜不到书签？用这个办法</h2>
-      <div class="code-box">
-        <textarea readonly aria-label="地址栏用代码" class="bm-body"></textarea>
-        <button class="primary-btn copy-btn" type="button">复制</button>
-      </div>
+      <h2 style="margin-top:26px"><span class="num">B</span>继续用 Chrome：分享到 HumanWeb</h2>
+      <p class="note" style="margin:0 0 10px">安卓 Chrome 不允许在网页上运行书签脚本，但可以把当前网页"分享"给 HumanWeb，用网页版打开。这种方式需要能连上 HumanWeb 的中转站（在中国大陆网络下通常需要开代理）。</p>
       <ol>
-        <li>先点上面的 <strong>复制</strong>（这段代码不含开头的 javascript:）。</li>
-        <li>打开想整理的网页，点地址栏，把里面的网址全部删掉。</li>
-        <li><strong>手动输入</strong> <strong>javascript:</strong>（英文冒号），紧接着长按粘贴，然后点回车。</li>
+        <li>在 Chrome 里打开 <a href="./">HumanWeb 首页</a>，点 <strong>⋮ → 安装应用</strong>（有的版本叫 <strong>添加到主屏幕</strong>），确认安装。</li>
+        <li>以后在任何网页上，点 <strong>⋮ → 分享</strong>，在分享列表里选 <strong>HumanWeb</strong>。</li>
+        <li>HumanWeb 会自动打开这个网页并整理好。</li>
       </ol>
-      <p class="note" style="margin-top:8px">Chrome 会自动删掉粘贴进来的 javascript:，所以这几个字母必须手动输入。</p>
+
+      <details style="margin-top:22px">
+        <summary style="cursor:pointer;font-weight:600">C 书签方式（适合 Via 等浏览器，安卓 Chrome 大多不行）</summary>
+        <div class="code-box">
+          <textarea readonly aria-label="书签代码" class="bm-code"></textarea>
+          <button class="primary-btn copy-btn" type="button">复制</button>
+        </div>
+        <ol>
+          <li>把本页加入书签，然后修改这个书签：名称改成 <strong>HumanWeb</strong>，网址换成上面复制的代码。</li>
+          <li>在 Via 等浏览器里，打开想整理的网页后，从书签列表点这个书签就能运行。</li>
+          <li>安卓 Chrome 大多不支持这种方式，请用上面的 A 或 B。</li>
+        </ol>
+      </details>
     </section>
 
     <p class="note">
@@ -161,6 +171,11 @@
       });
       document.querySelectorAll('.bm-code').forEach(function (t) { t.value = code; });
       document.querySelectorAll('.bm-body').forEach(function (t) { t.value = body; });
+      fetch('humanweb.user.js').then(function (r) { return r.text(); }).then(function (t) {
+        document.querySelectorAll('.us-code').forEach(function (el) { el.value = t; });
+      }).catch(function () {
+        document.querySelectorAll('.us-code').forEach(function (el) { el.value = '读取失败，请点上面的"安装用户脚本"链接。'; });
+      });
       document.querySelectorAll('.copy-btn').forEach(function (b) {
         var label = b.textContent;
         b.addEventListener('click', function () {
