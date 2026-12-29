@@ -313,9 +313,12 @@
     const r = result.report;
     const parts = [];
     if (liteReport) {
+      if (liteReport.titles) parts.push(liteReport.titles + ' 条内容只留标题');
       if (liteReport.images) parts.push('隐藏 ' + liteReport.images + ' 张图片');
+      if (liteReport.sides) parts.push('去掉 ' + liteReport.sides + ' 处两侧栏');
       if (liteReport.clamped) parts.push('折叠 ' + liteReport.clamped + ' 段长文字');
-      if (liteReport.junk) parts.push('删除 ' + liteReport.junk + ' 处页脚和杂项');
+      if (liteReport.junk + liteReport.intros) parts.push('删除 ' + (liteReport.junk + liteReport.intros) + ' 处简介和杂项');
+      if (liteReport.overlaps) parts.push('修正 ' + liteReport.overlaps + ' 处重叠');
     }
     if (r.overflow) parts.push('修复 ' + r.overflow + ' 处溢出');
     if (result.nav.length) parts.push('导航在右下角');

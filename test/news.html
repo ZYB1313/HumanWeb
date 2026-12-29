@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>江城新闻网 · 测试页：文字多、重叠、两侧残留</title>
+<style>
+  body { margin: 0; font: 15px/1.6 "Microsoft YaHei", sans-serif; color: #222; background: #f4f4f4; }
+  .top { background: #b71c1c; color: #fff; padding: 8px 12px; overflow: hidden; }
+  .top .logo { float: left; font-size: 22px; font-weight: bold; }
+  .top .slogan { float: right; font-size: 12px; margin-top: 8px; }
+  .menu { background: #333; padding: 6px 12px; white-space: nowrap; overflow: hidden; }
+  .menu a { color: #fff; margin-right: 14px; text-decoration: none; }
+  .wrap { width: 100%; overflow: hidden; }
+  .col-left { float: left; width: 22%; background: #fff; padding: 8px; box-sizing: border-box; }
+  .col-main { float: left; width: 53%; padding: 8px; box-sizing: border-box; }
+  .col-right { float: left; width: 25%; background: #fff; padding: 8px; box-sizing: border-box; }
+  .col-left a, .col-right a { display: block; font-size: 13px; }
+  .float-share { position: fixed; left: 0; top: 40%; width: 34px; background: #eee; text-align: center; font-size: 12px; }
+  .float-ad { position: fixed; right: 0; top: 30%; width: 60px; height: 160px; background: #fde; font-size: 12px; }
+
+  .headline { position: relative; height: 200px; background: url(assets/wide.svg) center/cover; }
+  .headline img { width: 100%; height: 200px; object-fit: cover; }
+  .headline .caption { position: absolute; left: 0; right: 0; bottom: 0; padding: 10px; background: rgba(0,0,0,.5); color: #fff; }
+  .headline .caption h2 { margin: 0; font-size: 20px; }
+  .headline .caption p { margin: 4px 0 0; font-size: 13px; }
+
+  .section-intro { color: #666; font-size: 13px; margin: 10px 0; }
+  .news-item { position: relative; height: 96px; margin: 10px 0; padding-left: 110px; background: #fff; overflow: visible; }
+  .news-item .thumb { position: absolute; left: 0; top: 0; width: 100px; height: 96px; object-fit: cover; }
+  .news-item .tag { position: absolute; left: 4px; top: 4px; background: #e53935; color: #fff; font-size: 11px; padding: 0 4px; }
+  .news-item h3 { margin: 0; font-size: 16px; line-height: 14px; }
+  .news-item .desc { margin: 4px 0 0; font-size: 13px; color: #555; }
+  .news-item .meta { position: absolute; right: 6px; bottom: 4px; font-size: 12px; color: #999; }
+  .tight { margin-top: -18px; }
+  .foot { clear: both; background: #333; color: #aaa; padding: 20px; font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="top"><span class="logo">江城新闻网</span><span class="slogan">权威 · 及时 · 全面 —— 江城人自己的新闻门户</span></div>
+<div class="menu"><a href="news.html">首页</a><a href="lite.html">本地</a><a href="wide-layout.html">生活</a><a href="data-tables.html">交通</a><a href="table-layout.html">美食</a><a href="gbk.html">文化</a></div>
+<div class="float-share">分享<br>微信<br>微博</div>
+<div class="float-ad">广告位招租 联系 0000-0000</div>
+
+<div class="wrap">
+  <div class="col-left">
+    <b>频道</b>
+    <a href="lite.html">本地新闻</a><a href="wide-layout.html">城市生活</a><a href="data-tables.html">公交出行</a><a href="table-layout.html">美食探店</a>
+    <p style="font-size:12px;color:#888">本站信息仅供参考，转载请注明出处。网络违法和不良信息举报电话：0000-0000。</p>
+  </div>
+
+  <div class="col-main" id="main">
+    <div class="headline">
+      <img src="assets/wide.svg" alt="头条配图">
+      <div class="caption">
+        <h2><a href="lite.html" style="color:#fff">江边市集本周末重新开放，新增夜间音乐角</a></h2>
+        <p>停办三个月后，江边市集将在本周六恢复营业，主办方透露今年会增加夜间演出和亲子手作区，摊位数量也比去年多出一倍。</p>
+      </div>
+    </div>
+
+    <p class="section-intro">【本地要闻】汇集江城本地最新消息，每日更新，涵盖民生、交通、文化、教育等多个领域，为您提供最及时的本地资讯。</p>
+
+    <div class="news-item">
+      <img class="thumb" src="assets/wide.svg" alt=""><span class="tag">独家</span>
+      <h3><a href="data-tables.html">地铁 3 号线南延段年底通车，沿线新增五个站点</a></h3>
+      <p class="desc">记者从市轨道交通集团获悉，3 号线南延段已完成全部土建工程，正在进行设备联调。通车后，从南郊到市中心的时间将缩短到 25 分钟左右，沿线居民出行将更加便利，周边商业也有望迎来新一轮发展。</p>
+      <span class="meta">江城日报 · 2 小时前</span>
+    </div>
+    <div class="news-item">
+      <img class="thumb" src="assets/wide.svg" alt="">
+      <h3><a href="table-layout.html">老街三家百年老店入选首批"城市记忆"名录</a></h3>
+      <p class="desc">王记老火锅、刘家小面和张婆婆冰粉入选首批名录，将获得门面修缮补贴和宣传推广支持。专家表示，这些老店承载着几代人的城市记忆，保护它们就是保护城市的文化根脉。</p>
+      <span class="meta">文旅频道 · 5 小时前</span>
+    </div>
+    <div class="news-item tight">
+      <img class="thumb" src="assets/wide.svg" alt="">
+      <h3><a href="wide-layout.html">本周末气温回升，适合户外踏青</a></h3>
+      <p class="desc">气象台预计周末两天以晴到多云为主，最高气温 22 摄氏度，空气质量良好，非常适合带着家人去郊外走走。</p>
+      <span class="meta">天气 · 昨天</span>
+    </div>
+    <div class="news-item">
+      <img class="thumb" src="assets/wide.svg" alt="">
+      <h3><a href="gbk.html">市图书馆延长开放时间至晚上十点</a></h3>
+      <p class="desc">从下月起，市图书馆主馆每天开放到晚上十点，自习区座位增加三百个，并新增夜间借还书服务，方便上班族下班后学习阅读。</p>
+      <span class="meta">教育 · 昨天</span>
+    </div>
+  </div>
+
+  <div class="col-right">
+    <b>热点排行</b>
+    <a href="lite.html">1. 江边市集重新开放</a><a href="data-tables.html">2. 地铁南延段通车时间公布</a><a href="table-layout.html">3. 老字号入选名录</a>
+    <div style="height:120px;background:#fde;margin-top:8px">广告</div>
+  </div>
+</div>
+
+<div class="foot">© 2026 江城新闻网（测试页面） 关于我们 · 联系我们 · 版权声明</div>
+</body>
+</html>

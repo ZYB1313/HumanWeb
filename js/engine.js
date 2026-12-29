@@ -974,8 +974,19 @@ a.hw-embed{display:flex!important;align-items:center;gap:12px;max-width:100%;mar
   const LITE_CSS = `
 html.hw-lite [data-hw-lite~="hide"]{display:none!important}
 html.hw-lite [data-hw-lite~="nobg"]{background-image:none!important;min-height:0!important}
-html.hw-lite [data-hw-lite~="auto"]{height:auto!important;min-height:0!important}
-html.hw-lite [data-hw-clamp]:not([data-hw-open]){display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:3!important;line-clamp:3!important;overflow:hidden!important;max-height:none!important}
+html.hw-lite [data-hw-lite~="auto"]{height:auto!important;min-height:0!important;max-height:none!important}
+html.hw-lite [data-hw-lite~="full"]{float:none!important;width:auto!important;max-width:100%!important;min-width:0!important;flex:1 1 100%!important;margin-left:0!important;margin-right:0!important;grid-column:1/-1!important}
+html.hw-lite [data-hw-lite~="block"]{display:block!important}
+html.hw-lite [data-hw-lite~="card"]{position:static!important;height:auto!important;min-height:0!important;max-height:none!important;padding:8px 2px!important;margin:0!important;border-bottom:1px solid rgba(128,128,128,.18)!important;background-image:none!important}
+html.hw-lite [data-hw-lite~="title"]{position:static!important;display:block!important;line-height:1.45!important;margin:0!important;transform:none!important;white-space:normal!important}
+html.hw-lite [data-hw-lite~="flow"]{position:static!important;inset:auto!important;transform:none!important;width:auto!important;height:auto!important;max-width:100%!important;margin:0!important}
+html.hw-lite [data-hw-lite~="lh"]{line-height:1.5!important}
+html.hw-lite [data-hw-lite~="nomy"]{margin-top:0!important;margin-bottom:0!important}
+html.hw-lite [data-hw-lite~="nomx"]{margin-left:0!important;margin-right:0!important}
+html.hw-lite [data-hw-lite~="pad"]{padding-left:8px!important;padding-right:8px!important}
+html.hw-lite [data-hw-lite~="nofloat"]{float:none!important;width:auto!important;max-width:100%!important}
+html.hw-lite [data-hw-lite~="fix"]{position:static!important;inset:auto!important;transform:none!important;height:auto!important;min-height:0!important;max-height:none!important;float:none!important;margin-top:0!important;margin-bottom:0!important;line-height:1.5!important}
+html.hw-lite [data-hw-clamp]:not([data-hw-open]){display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:2!important;line-clamp:2!important;overflow:hidden!important;max-height:none!important;height:auto!important}
 .hw-more,.hw-alt{display:none!important}
 html.hw-lite .hw-more{display:inline-flex!important;align-items:center;margin:2px 0 12px;padding:6px 14px;border:1px solid rgba(13,115,119,.45);border-radius:999px;background:transparent;color:#0d7377;font:600 13px/1.4 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;cursor:pointer}
 html.hw-lite .hw-alt{display:inline!important;font-size:.92em;text-decoration:underline}
@@ -983,11 +994,52 @@ html.hw-lite a,html.hw-lite button,html.hw-lite [role="button"],html.hw-lite inp
 `;
   const JUNK_RE = /(^|[\s_-])(ads?|adv|advert\w*|sponsor\w*|promo\w*|banner\w*|share\w*|social|qr-?code|qrcode|erweima|download-?app|app-?download|open-?app|copyright|cookie\w*|consent|gdpr|newsletter|subscribe|recommend-?ad|float-?ad|backtop|back-?to-?top|gotop|go-?top)([\s_-]|$)/i;
   const INTERACTIVE = 'a[href],button,input,select,textarea,summary,label,[role="button"],[role="link"],[role="tab"],[role="menuitem"],[onclick],[tabindex]:not([tabindex="-1"])';
+  // 真正的操作控件：精简时一律保留
+  const CONTROLS = 'button,input:not([type="hidden"]),select,textarea,[role="button"],[role="switch"],[role="checkbox"],[contenteditable="true"]';
+  // 简介、导语、摘要一类的区块
+  const INTRO_RE = /(^|[\s_-])(intro\w*|summary|summ|desc|description|abstract|excerpt|lead|lede|brief|digest|teaser|subtitle|sub-?head\w*|standfirst|dek|synopsis|jianjie|zhaiyao|daoyu)([\s_-]|$)/i;
+  const SIDE_SEL = 'aside,[role="complementary"],[id*="sidebar" i],[class*="sidebar" i],[id*="side-bar" i],[class*="side-bar" i],details.hw-fold';
 
   function liteMark(el, tag) {
     const cur = (el.getAttribute('data-hw-lite') || '').split(' ').filter(Boolean);
-    if (!cur.includes(tag)) cur.push(tag);
+    if (cur.includes(tag)) return;
+    cur.push(tag);
     el.setAttribute('data-hw-lite', cur.join(' '));
+  }
+  const liteHas = (el, tag) => (el.getAttribute('data-hw-lite') || '').split(' ').includes(tag);
+  const liteHidden = (el) => !!el.closest('[data-hw-lite~="hide"]');
+  const ownText = (el) => {
+    for (const n of el.childNodes) if (n.nodeType === 3 && n.nodeValue.trim()) return true;
+    return false;
+  };
+
+  /** 在 card 里只留下 keep（标题）和操作控件，其余全部隐藏 */
+  function hideExcept(doc, card, keep) {
+    for (const n of [...card.childNodes]) {
+      if (n.nodeType === 3) {
+        if (!n.nodeValue.trim()) continue;
+        const span = doc.createElement('span');
+        span.setAttribute('data-hw-lite', 'hide');
+        n.parentNode.insertBefore(span, n);
+        span.appendChild(n);
+        continue;
+      }
+      if (n.nodeType !== 1 || n === keep) continue;
+      if (n.contains(keep) || (n.querySelector && n.querySelector(CONTROLS))) hideExcept(doc, n, keep);
+      else if (!n.matches(CONTROLS)) liteMark(n, 'hide');
+    }
+  }
+
+  /** 两个元素的显示框是否明显重叠（行内元素按每一行分别算） */
+  function boxesOverlap(ra, rb) {
+    for (const a of ra) {
+      for (const b of rb) {
+        const ix = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+        const iy = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+        if (ix > 2 && iy > 3 && ix * iy > 0.15 * Math.min(a.width * a.height, b.width * b.height)) return true;
+      }
+    }
+    return false;
   }
 
   /**
@@ -996,7 +1048,7 @@ html.hw-lite a,html.hw-lite button,html.hw-lite [role="button"],html.hw-lite inp
    * 可以重复调用，只处理新出现的内容。
    */
   function simplify(doc, win) {
-    const report = { images: 0, junk: 0, clamped: 0 };
+    const report = { images: 0, junk: 0, clamped: 0, sides: 0, titles: 0, intros: 0, overlaps: 0 };
     if (!doc.getElementById('hw-lite-css')) {
       const st = doc.createElement('style');
       st.id = 'hw-lite-css';
@@ -1057,8 +1109,115 @@ html.hw-lite a,html.hw-lite button,html.hw-lite [role="button"],html.hw-lite inp
       }
     }
 
-    // 3. 背景大图，以及去掉图片后变空的大块区域
+    const vw = doc.documentElement.clientWidth || win.innerWidth;
     const all = body.getElementsByTagName('*');
+
+    // 2a. 两侧残留：侧边栏、固定在两侧的窄条
+    for (const el of doc.querySelectorAll(SIDE_SEL)) {
+      if (protectedEl(el) || liteHidden(el) || el.querySelector('input:not([type="hidden"]):not([type="search"]),textarea,select')) continue;
+      liteMark(el, 'hide');
+      report.sides++;
+    }
+    for (let i = 0; i < all.length && i < MAX_ELEMENTS; i++) {
+      const el = all[i];
+      if (el.id === 'hw-launcher' || isUi(el) || protectedEl(el) || liteHidden(el)) continue;
+      const cs = win.getComputedStyle(el);
+      if (cs.position !== 'fixed' && cs.position !== 'sticky') continue;
+      const r = el.getBoundingClientRect();
+      if (r.width > 0 && r.width < vw * 0.5) {
+        liteMark(el, 'hide');
+        report.sides++;
+      }
+    }
+
+    // 2b. 并排的窄栏：正文旁边的左右栏一律隐藏，正文占满宽度
+    const rows = new Set();
+    for (let i = 0; i < all.length && i < MAX_ELEMENTS; i++) {
+      const p = all[i];
+      if (p.children.length < 2 || isUi(p) || liteHidden(p)) continue;
+      const pr = p.getBoundingClientRect();
+      if (pr.width < 280) continue;
+      const kids = [...p.children]
+        .filter((k) => !isUi(k) && !liteHas(k, 'hide'))
+        .map((k) => ({ el: k, r: k.getBoundingClientRect() }))
+        .filter((k) => k.r.width > 0 && k.r.height > 0);
+      const side = kids.filter((a) =>
+        kids.some((b) => b !== a && (a.r.right <= b.r.left + 2 || b.r.right <= a.r.left + 2) && Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top) > 0.5 * Math.min(a.r.height, b.r.height)),
+      );
+      if (side.length < 2) continue;
+      const withMain = side.find((k) => main !== body && k.el.contains(main));
+      const primary = withMain || side.reduce((a, b) => (text(b.el).length > text(a.el).length ? b : a));
+      const pLen = text(primary.el).length;
+      if (primary.r.height < 120 || pLen < 80) continue;
+      let hid = 0;
+      for (const k of side) {
+        if (k === primary || k.el.contains(main) || k.r.height < 120 || k.el.matches(INTERACTIVE)) continue;
+        if (k.el.querySelector('input:not([type="hidden"]):not([type="search"]),textarea,select')) continue;
+        if (!withMain && primary.r.width < k.r.width * 1.3) continue; // 宽度差不多的是卡片网格，不是侧栏
+        if (text(k.el).length > pLen * 0.6) continue;
+        liteMark(k.el, 'hide');
+        hid++;
+      }
+      if (hid) {
+        rows.add(p);
+        liteMark(primary.el, 'full');
+        const d = win.getComputedStyle(p).display;
+        if (d.includes('flex') || d.includes('grid')) liteMark(p, 'block');
+        report.sides += hid;
+      }
+    }
+
+    // 2c. 列表和卡片：只留标题
+    const titles = new Set();
+    for (const h of body.querySelectorAll('h1,h2,h3,h4,h5,h6')) {
+      if (isUi(h) || liteHidden(h)) continue;
+      const len = text(h).length;
+      if (len < 4 || len > 120) continue;
+      const a = h.closest('a[href]');
+      if (a || h.querySelector('a[href]')) titles.add(a || h);
+    }
+    for (const a of body.querySelectorAll('a[href]')) {
+      if (titles.size > 400) break;
+      if (isUi(a) || liteHidden(a) || a.closest('h1,h2,h3,h4,h5,h6,nav,[data-hw-nav],header,[role="navigation"]')) continue;
+      const len = text(a).length;
+      if (len < 8 || len > 120) continue;
+      const cls = typeof a.className === 'string' ? a.className : '';
+      const wrapper = a.parentElement;
+      if (/title|headline|tit\b/i.test(cls) || (wrapper && text(wrapper).length <= len + 4)) titles.add(a);
+    }
+    const titleList = [...titles];
+    const countTitles = (node) => {
+      let n = 0;
+      for (const t of titleList) if (node.contains(t) && ++n > 1) break;
+      return n;
+    };
+    for (const t of titleList) {
+      const tLen = text(t).length;
+      let card = null;
+      for (let node = t.parentElement; node && node !== body && node !== main && !rows.has(node); node = node.parentElement) {
+        if (countTitles(node) > 1 || text(node).length > tLen + 800) break;
+        card = node;
+      }
+      if (!card || liteHas(card, 'card') || text(card).length < tLen + 15) continue;
+      if (card.querySelector('input:not([type="hidden"]):not([type="search"]),textarea,select')) continue;
+      hideExcept(doc, card, t);
+      liteMark(card, 'card');
+      liteMark(t, 'title');
+      report.titles++;
+    }
+
+    // 2d. 简介、导语、摘要
+    for (let i = 0; i < all.length && i < MAX_ELEMENTS; i++) {
+      const el = all[i];
+      if (protectedEl(el) || liteHidden(el) || liteHas(el, 'card')) continue;
+      const label = [el.id, typeof el.className === 'string' ? el.className : ''].join(' ');
+      if (!label.trim() || !INTRO_RE.test(label)) continue;
+      if (text(el).length > 500 || el.querySelector(CONTROLS + ',h1,h2,h3,h4,h5,h6') || titleList.some((t) => el.contains(t) || t.contains(el))) continue;
+      liteMark(el, 'hide');
+      report.intros++;
+    }
+
+    // 3. 背景大图，以及去掉图片后变空的大块区域
     const bgTodo = [];
     const emptyTodo = [];
     for (let i = 0; i < all.length && i < MAX_ELEMENTS; i++) {
@@ -1083,18 +1242,18 @@ html.hw-lite a,html.hw-lite button,html.hw-lite [role="button"],html.hw-lite inp
       liteMark(el, 'hide');
     }
 
-    // 4. 长段纯文字：折叠成 3 行
+    // 4. 长段纯文字：折叠成 2 行
     const blocks = body.querySelectorAll('p,blockquote,dd,li,div,section,td');
     for (const el of blocks) {
-      if (el.hasAttribute('data-hw-clamp') || isUi(el) || el.closest('[data-hw-lite~="hide"],nav,[data-hw-nav],header,form,pre,code,[contenteditable]')) continue;
+      if (el.hasAttribute('data-hw-clamp') || isUi(el) || el.closest('[data-hw-lite~="hide"],[data-hw-lite~="title"],nav,[data-hw-nav],header,form,pre,code,[contenteditable]')) continue;
       // 只折叠"叶子"文字块：里面没有其他块级段落
       if (el.querySelector('p,div,section,blockquote,ul,ol,table,dl,h1,h2,h3,h4,h5,h6,pre')) continue;
       const t = text(el);
       if (t.length < 60) continue;
-      // 按实际显示的行数判断：手机上超过 4 行才折叠
+      // 按实际显示的行数判断：手机上超过 3 行才折叠
       const cs = win.getComputedStyle(el);
-      const lh = px(cs.lineHeight) || px(cs.fontSize) * 1.6 || 24;
-      if (el.getBoundingClientRect().height < lh * 4.5) continue;
+      const lh = Math.max(px(cs.lineHeight), px(cs.fontSize) * 1.3) || 24;
+      if (el.getBoundingClientRect().height < lh * 3.5) continue;
       const links = [...el.querySelectorAll('a[href]')].reduce((n, a) => n + text(a).length, 0);
       if (links / t.length > 0.3 || el.querySelector('button,input,select,textarea,[role="button"]')) continue;
       el.setAttribute('data-hw-clamp', '');
@@ -1105,6 +1264,65 @@ html.hw-lite a,html.hw-lite button,html.hw-lite [role="button"],html.hw-lite inp
       more.textContent = '展开全文';
       el.insertAdjacentElement('afterend', more);
       report.clamped++;
+    }
+
+    // 5. 杜绝重叠
+    // 5a. 先统一修正常见原因：绝对定位的文字、写死的高度、过小的行高、负边距、大缩进、浮动
+    for (let i = 0; i < all.length && i < MAX_ELEMENTS; i++) {
+      const el = all[i];
+      if (el.id === 'hw-launcher' || isUi(el) || liteHidden(el) || el.hasAttribute('data-hw-clamp')) continue;
+      const r = el.getBoundingClientRect();
+      if (!r.width || !r.height) continue;
+      const cs = win.getComputedStyle(el);
+      const hasText = !!text(el);
+      if (!hasText) continue;
+      if ((cs.position === 'absolute' || cs.position === 'fixed') && cs.visibility !== 'hidden' && +cs.opacity > 0.05) {
+        const badge = r.width < 60 && r.height < 40 && el.parentElement && el.parentElement.closest('a,button,[role="button"]');
+        const fullBar = cs.position === 'fixed' && r.width >= vw * 0.9;
+        if (!badge && !fullBar) liteMark(el, 'flow');
+      }
+      if (cs.overflowY === 'visible' && el.scrollHeight > el.clientHeight + 4 && el.clientHeight > 0) liteMark(el, 'auto');
+      if (ownText(el) && px(cs.lineHeight) && px(cs.lineHeight) < px(cs.fontSize) * 1.15) liteMark(el, 'lh');
+      if (px(cs.marginTop) < -1 || px(cs.marginBottom) < -1) liteMark(el, 'nomy');
+      if (px(cs.marginLeft) < -1 || px(cs.marginRight) < -1) liteMark(el, 'nomx');
+      if ((px(cs.paddingLeft) > 60 || px(cs.paddingRight) > 60) && r.width < 600) liteMark(el, 'pad');
+      if (cs.float !== 'none' && r.height > 60 && text(el).length > 30) liteMark(el, 'nofloat');
+    }
+
+    // 5b. 再逐个检查文字块，还有重叠的，把它们一路放回正常排版
+    for (let round = 0; round < 3; round++) {
+      const leaves = [];
+      for (let i = 0; i < all.length && leaves.length < 2500; i++) {
+        const el = all[i];
+        if (!ownText(el) || isUi(el) || el.id === 'hw-launcher' || liteHidden(el)) continue;
+        const cs = win.getComputedStyle(el);
+        if (cs.visibility === 'hidden' || +cs.opacity < 0.05 || cs.position === 'fixed') continue;
+        const rects = [...el.getClientRects()].filter((x) => x.width > 0 && x.height > 0).slice(0, 4);
+        if (!rects.length) continue;
+        leaves.push({ el, rects, top: Math.min(...rects.map((x) => x.top)), bottom: Math.max(...rects.map((x) => x.bottom)) });
+      }
+      leaves.sort((a, b) => a.top - b.top);
+      const bad = new Set();
+      for (let i = 0; i < leaves.length; i++) {
+        const a = leaves[i];
+        for (let j = i + 1; j < leaves.length && leaves[j].top < a.bottom - 1; j++) {
+          const b = leaves[j];
+          if (a.el.contains(b.el) || b.el.contains(a.el)) continue;
+          if (boxesOverlap(a.rects, b.rects)) {
+            bad.add(a.el);
+            bad.add(b.el);
+          }
+        }
+      }
+      if (!bad.size) break;
+      for (const el of bad) {
+        for (let node = el; node && node !== body; node = node.parentElement) {
+          if (liteHas(node, 'fix')) break;
+          liteMark(node, 'fix');
+          if ([...bad].every((o) => node.contains(o))) break;
+        }
+      }
+      report.overlaps += bad.size;
     }
 
     // "展开"按钮：用事件委托，只绑定一次
