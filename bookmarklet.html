@@ -110,9 +110,22 @@
       <h2 style="margin-top:20px"><span class="num">2</span>在 Chrome 里添加书签</h2>
       <ol>
         <li>在 Chrome 里打开本页，点右上角 <strong>⋮</strong> 里的 <strong>☆</strong> 添加书签。</li>
-        <li>点屏幕下方出现的 <strong>修改</strong>，名字改成 <strong>HumanWeb</strong>，把网址换成刚才复制的代码，保存。</li>
-        <li>以后在任意网页上，点地址栏，输入 <strong>HumanWeb</strong>，在建议列表里点那个书签就能运行。</li>
+        <li>点 <strong>⋮ → 书签</strong>，找到刚才的书签，点它右边的 <strong>⋮ → 修改</strong>。名称改成 <strong>hwhw</strong>（越特别越容易搜到），网址全部删掉，换成刚才复制的代码，保存。</li>
+        <li>以后在任意网页上，点地址栏，输入 <strong>hwhw</strong>，在建议列表里点带 <strong>☆</strong> 的那一项。页面底部出现"HumanWeb 正在加载…"就说明运行了。</li>
       </ol>
+      <p class="note" style="margin-top:12px"><strong>注意：</strong>从"书签"列表里直接点它不会生效，一定要在想整理的网页上，通过地址栏的建议来点。</p>
+
+      <h2 style="margin-top:22px"><span class="num">?</span>地址栏里搜不到书签？用这个办法</h2>
+      <div class="code-box">
+        <textarea readonly aria-label="地址栏用代码" class="bm-body"></textarea>
+        <button class="primary-btn copy-btn" type="button">复制</button>
+      </div>
+      <ol>
+        <li>先点上面的 <strong>复制</strong>（这段代码不含开头的 javascript:）。</li>
+        <li>打开想整理的网页，点地址栏，把里面的网址全部删掉。</li>
+        <li><strong>手动输入</strong> <strong>javascript:</strong>（英文冒号），紧接着长按粘贴，然后点回车。</li>
+      </ol>
+      <p class="note" style="margin-top:8px">Chrome 会自动删掉粘贴进来的 javascript:，所以这几个字母必须手动输入。</p>
     </section>
 
     <p class="note">
@@ -124,22 +137,37 @@
   <script>
     (function () {
       var site = new URL('./', location.href).href;
-      var code =
-        "javascript:(function(){var d=document,s=d.createElement('script');" +
-        "s.src='" + site + "js/inpage.js?v='+Date.now();" +
-        "s.onerror=function(){if(confirm('这个网页禁止加载外部脚本，书签版无法运行。要改用 HumanWeb 网页版打开吗？'))location.href='" + site + "?url='+encodeURIComponent(location.href)};" +
-        "(d.head||d.documentElement).appendChild(s)})();";
+      var mirror = 'https://cdn.jsdelivr.net/gh/ZYB1313/HumanWeb@main/';
+      // 点书签后立刻显示"正在加载"；主线路 10 秒没反应就换 jsDelivr 线路；都失败时明确提示
+      // 注意：书签代码里不能出现百分号，浏览器会把它当成网址编码
+      var body =
+        "(function(){var w=window,d=document;if(w.__humanweb){w.__humanweb.toggle();return}if(d.getElementById('hw-boot'))return;" +
+        "var b=d.createElement('div');b.id='hw-boot';b.textContent='HumanWeb 正在加载…';" +
+        "b.style.cssText='position:fixed;z-index:2147483647;left:0;right:0;bottom:24px;margin:auto;width:max-content;max-width:90vw;background:#0d7377;color:#fff;font:15px/1.4 sans-serif;padding:10px 18px;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.3)';" +
+        "(d.body||d.documentElement).appendChild(b);" +
+        "var A='" + site + "',B='" + mirror + "',n=0;" +
+        "function L(u){var s=d.createElement('script');s.src=u+'js/inpage.js?v='+Date.now();s.onerror=F;(d.head||d.documentElement).appendChild(s)}" +
+        "function F(){if(w.__humanweb)return;if(++n<2){b.textContent='换一条线路加载…';L(B);return}b.remove();" +
+        "if(confirm('HumanWeb 书签版加载失败：可能是网络问题，或者这个网页禁止加载外部脚本。要改用网页版打开吗？'))location.href=A+'?url='+encodeURIComponent(location.href)}" +
+        "L(A);setTimeout(function(){if(!w.__humanweb&&n<1){n=1;b.textContent='网络较慢，换一条线路加载…';L(B)}},10000);" +
+        "setTimeout(function(){var e=d.getElementById('hw-boot');if(w.__humanweb){if(e)e.remove();return}if(e){n=1;F()}},30000)})();";
+      // 中文写成 \u 转义，避免书签保存时出现编码问题
+      body = body.replace(/[^\x00-\x7f]/g, function (c) { return '\\u' + ('0000' + c.charCodeAt(0).toString(16)).slice(-4); });
+      var code = 'javascript:' + body;
       document.getElementById('bm-link').setAttribute('href', code);
       document.getElementById('bm-link').addEventListener('click', function (e) {
         e.preventDefault();
         document.getElementById('drag-hint').textContent = '不要点击，请把它拖到书签栏上。手机请看下面的步骤。';
       });
       document.querySelectorAll('.bm-code').forEach(function (t) { t.value = code; });
+      document.querySelectorAll('.bm-body').forEach(function (t) { t.value = body; });
       document.querySelectorAll('.copy-btn').forEach(function (b) {
+        var label = b.textContent;
         b.addEventListener('click', function () {
           var t = b.parentNode.querySelector('textarea');
-          var done = function () { b.textContent = '已复制'; setTimeout(function () { b.textContent = '复制'; }, 1800); };
-          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(done, function () { t.select(); document.execCommand('copy'); done(); });
+          var text = t.value;
+          var done = function () { b.textContent = '已复制'; setTimeout(function () { b.textContent = label; }, 1800); };
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, function () { t.select(); document.execCommand('copy'); done(); });
           else { t.select(); document.execCommand('copy'); done(); }
         });
       });

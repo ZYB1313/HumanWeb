@@ -5,13 +5,15 @@
  */
 (function () {
   'use strict';
-  if (window.__humanweb) {
-    window.__humanweb.toggle();
-    return;
-  }
+  // 书签代码可能从两条线路各加载一次，只运行先到的那一份
+  if (window.__humanweb) return;
 
   const me = document.currentScript;
   const SITE = new URL('../', (me && me.src) || location.href).href;
+  // 从 jsDelivr 备用线路加载时，"在网页版打开"仍然指向正式网站
+  const WEB = /cdn\.jsdelivr\.net/.test(SITE) ? 'https://zyb1313.github.io/HumanWeb/' : SITE;
+  const boot = document.getElementById('hw-boot');
+  if (boot) boot.textContent = 'HumanWeb 正在整理网页…';
   const READABILITY = 'https://cdn.jsdelivr.net/npm/@mozilla/readability@0.5.0/Readability.js';
 
   function loadScript(src) {
@@ -28,10 +30,16 @@
   window.__humanweb = api;
 
   (window.HumanWebEngine ? Promise.resolve() : loadScript(SITE + 'js/engine.js'))
-    .then(start)
+    .then(() => {
+      if (boot) boot.remove();
+      start();
+    })
     .catch((e) => {
+      if (boot) boot.remove();
       delete window.__humanweb;
-      alert('HumanWeb 书签版无法在这个网页上运行：' + e.message + '\n\n你可以改用 HumanWeb 网页版打开它。');
+      if (confirm('HumanWeb 书签版无法在这个网页上运行：' + e.message + '\n\n要改用 HumanWeb 网页版打开它吗？')) {
+        location.href = WEB + '?url=' + encodeURIComponent(location.href);
+      }
     });
 
   function start() {
@@ -203,7 +211,7 @@
       if (!act) return;
       const a = act.dataset.act;
       if (a === 'reset') location.reload();
-      else if (a === 'web') location.href = SITE + '?url=' + encodeURIComponent(location.href);
+      else if (a === 'web') location.href = WEB + '?url=' + encodeURIComponent(location.href);
       else if (a === 'fit') {
         const z = E.fitToWidth(document);
         toast(z < 1 ? '已按屏幕宽度缩放到 ' + Math.round(z * 100) + '%' : '页面已经适合屏幕宽度');
